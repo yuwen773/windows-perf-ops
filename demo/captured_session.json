@@ -1,0 +1,96 @@
+{
+    "captured_at":  "2026-12-03",
+    "scenes":  [
+                   {
+                       "pill":  "1. Zero-Admin Audit",
+                       "title":  "Phase 1-3: Ghost RAM + Zero-WDK Pool Tags + Power Overlay",
+                       "command":  ".\\scripts\\perf-audit.ps1 -OutJson .\\before.json",
+                       "exitCode":  0,
+                       "lines":  [
+                                     "IsAdmin         : False",
+                                     "Physical RAM    : 13.48 / 15.18 GB (88.8%) | Avail=1.7 GB | Pages/s=61",
+                                     "Commit Charge   : 33.19 / 51.18 GB (64.8%) | Peak=52.01 GB",
+                                     "Kernel Memory   : Total=3.4 GB | NonPaged=1.83 GB | Paged=1.57 GB | SysCache=1.52 GB",
+                                     "Ghost RAM Delta : (OS_InUse - Sum_WS)=4.83 GB | (Commit - Sum_Private)=9.12 GB | Handles=305049",
+                                     "--- Top Non-Paged Pool Tags (Zero-Admin NtQuerySystemInformation) ---",
+                                     "Tag  NonPagedMB PagedMB NonPagedNetAllocs",
+                                     "---  ---------- ------- -----------------",
+                                     "File     430.43       0           1128464",
+                                     "EtwB     101.43    0.22               823",
+                                     "smNp      55.81       0             14287",
+                                     "AC Overlay      : 00000000-0000-0000-0000-000000000000 (Balanced)",
+                                     "Idle Timeouts   : Video AC=1800s / DC=1800s | Sleep AC=0s / DC=1800s",
+                                     "S0ix Detected   : True",
+                                     "Wake Armed (3)  : Realtek Gaming 2.5GbE Family Controller; HID Keyboard Device (013); HID Keyboard Device (014)",
+                                     "Running Services: Total=125 | Non-System32=10",
+                                     "  - P0_HIGH_RAM_PRESSURE (88.8%)",
+                                     "  - P0_HIGH_NONPAGED_POOL (1.83 GB)",
+                                     "  - P0_COMMIT_PEAK_CEILING (52.01/51.18 GB)",
+                                     "  - P1_HIGH_3P_RUNNING_SERVICES (10)",
+                                     "  - P1_HIGH_NONMS_SCHEDULED_TASKS (15)"
+                                 ]
+                   },
+                   {
+                       "pill":  "2. Safety Guards",
+                       "title":  "Code-Level Anti-Snake-Oil \u0026 Dual-Switch Auth Gate",
+                       "command":  ".\\scripts\\invoke-perf-plan.ps1 -PlanPath .\\plan.json -Execute",
+                       "exitCode":  2,
+                       "lines":  [
+                                     "=== Guard 1: Anti-Snake-Oil Rejection ===",
+                                     "SAFETY GUARD: Refused snake-oil / high-risk action type \u0027disable_paging_executive\u0027. windows-perf-ops never applies carg",
+                                     "ExitCode=1 (0 mutations)",
+                                     "",
+                                     "=== Guard 2: Dual-Switch Auth Gate (-Execute without -ConfirmedByUser) ===",
+                                     "BLOCKED: -Execute requires -ConfirmedByUser after explicit user approval.",
+                                     "ExitCode=2 (0 mutations)"
+                                 ]
+                   },
+                   {
+                       "pill":  "3. Sandbox \u0026 Undo",
+                       "title":  "Dry-Run Preview -\u003e Authorized Execute -\u003e 100% LIFO Undo",
+                       "command":  ".\\scripts\\invoke-perf-plan.ps1 -PlanPath .\\plan.json -Execute -ConfirmedByUser",
+                       "exitCode":  0,
+                       "lines":  [
+                                     "=== Dry-Run Preview ===",
+                                     "[01][USER ] disable_startup_hkcu   : Name=\u0027VendorUpdater\u0027 (via StartupApproved\\Run = 0x03)",
+                                     "[02][USER ] set_wslconfig          : Path=\u0027C:\\Temp\\DemoBox\\.wslconfig\u0027",
+                                     "DRY-RUN COMPLETE: 0 changes made.",
+                                     "",
+                                     "=== Authorized Execute ===",
+                                     "[00:22:34] USER OK: Disabled HKCU StartupApproved entry \u0027VendorUpdater\u0027 at HKCU:\\Software\\WindowsPerfOpsDemoSandbox_51844",
+                                     "[00:22:34] USER OK: Wrote .wslconfig at C:\\Temp\\DemoBox\\.wslconfig",
+                                     "[00:22:34] Generated user undo script: C:\\Temp\\DemoBox\\runs\\20261203_002234_sandbox_demo\\undo.ps1",
+                                     "",
+                                     "=== LIFO Undo Verification ===",
+                                     "RESTORED .wslconfig",
+                                     "RESTORED StartupApproved: VendorUpdater",
+                                     "User-Mode Undo Complete."
+                                 ]
+                   },
+                   {
+                       "pill":  "4. 12-Metric Delta",
+                       "title":  "Before / After Quantified Verification (Real Case Replay)",
+                       "command":  ".\\scripts\\compare-perf.ps1 -BeforeJson .\\before.json -AfterJson .\\after.json",
+                       "exitCode":  0,
+                       "lines":  [
+                                     "================================================================",
+                                     "  Windows Perf Ops - Before / After Quantified Comparison",
+                                     "================================================================",
+                                     "Metric                      Before                After         Delta   ",
+                                     "------                      ------                -----         -----   ",
+                                     "AC Power Mode Overlay       Best Power Efficiency Balanced      CHANGED ",
+                                     "AC Sleep Timeout (sec)      1800                  0             -1800s  ",
+                                     "Wake-Armed Devices          5                     3             -2      ",
+                                     "3rd-Party Running Services  16                    10            -6      ",
+                                     "Total Running Services      132                   126           -6      ",
+                                     "HKCU Enabled Startup Items  13                    10            -3      ",
+                                     "Non-MS Enabled Tasks        18                    15            -3      ",
+                                     "Physical RAM In Use (GB)    13.48 (88.8%)         13.48 (88.8%) 0 GB    ",
+                                     "Physical RAM Available (GB) 1.7                   1.7           0 GB    ",
+                                     "Commit Charge Total (GB)    36.13                 35.12         -1.01 GB",
+                                     "Kernel Non-Paged Pool (GB)  1.97                  1.84          -0.13 GB",
+                                     "OS Total Handles            311876                307835        -4041   "
+                                 ]
+                   }
+               ]
+}

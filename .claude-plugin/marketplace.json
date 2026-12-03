@@ -1,0 +1,30 @@
+{
+  "name": "windows-perf-ops",
+  "owner": {
+    "name": "yuwen773"
+  },
+  "metadata": {
+    "description": "Evidence-first, anti-snake-oil Windows 10/11 performance, memory, kernel Non-Paged Pool, power-mode, Modern Standby (S0ix), and background-tax diagnostician and reversible tuner with single UAC launcher and LIFO undo.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "windows-perf-ops",
+      "source": "./",
+      "description": "Diagnose ghost RAM, zero-WDK Non-Paged Pool tags, AC power overlay throttling, S0ix phantom wakeups, and background service/startup bloat with 12-metric before/after verification and LIFO rollback.",
+      "version": "1.0.0",
+      "license": "MIT",
+      "keywords": [
+        "windows",
+        "performance",
+        "ghost-ram",
+        "non-paged-pool",
+        "modern-standby",
+        "s0ix",
+        "power-plan",
+        "rollback",
+        "powershell"
+      ]
+    }
+  ]
+}
